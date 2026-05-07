@@ -1,0 +1,22 @@
+# Include production requirements
+-r requirements.txt
+
+# Code formatting
+black==24.1.1
+isort==5.13.2
+
+# Linting
+flake8==7.0.0
+pylint==3.0.3
+
+# Type checking
+mypy==1.8.0
+
+# Pre-commit hooks
+pre-commit==3.6.0
+
+# Interactive Python
+ipython==8.20.0
+
+# Debugging
+ipdb==0.13.13

@@ -1,0 +1,44 @@
+version: '3.8'
+
+# Development overrides for docker-compose.yml
+# Usage: docker-compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml up
+
+services:
+  airflow-webserver:
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'true'
+      AIRFLOW__WEBSERVER__RELOAD_ON_PLUGIN_CHANGE: 'true'
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'true'
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
+    volumes:
+      - ../dags:/opt/airflow/dags:rw
+      - ../plugins:/opt/airflow/plugins:rw
+      - ../tests:/opt/airflow/tests:rw
+
+  airflow-scheduler:
+    environment:
+      AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: 30
+    volumes:
+      - ../dags:/opt/airflow/dags:rw
+      - ../plugins:/opt/airflow/plugins:rw
+      - ../tests:/opt/airflow/tests:rw
+
+  airflow-worker:
+    volumes:
+      - ../dags:/opt/airflow/dags:rw
+      - ../plugins:/opt/airflow/plugins:rw
+      - ../tests:/opt/airflow/tests:rw
+
+  # Add pgAdmin for database management in development
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    networks:
+      - airflow-network
+    profiles:
+      - debug
